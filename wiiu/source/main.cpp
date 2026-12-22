@@ -1,3 +1,4 @@
+#include "bench.h"
 #include "console.h"
 #include "net.h"
 #include "ui.h"
@@ -697,6 +698,26 @@ ui::Result showDownloads() {
     return {};
 }
 
+void conversionTest() {
+    bench::Result r;
+    ui::allowHome(false);
+    ui::work("Conversion speed test", [&] { r = bench::run(SD + FOLDER); });
+    ui::allowHome(true);
+    char text[640];
+    snprintf(text, sizeof text,
+             "Conversion, 3 cores: %.1f MB/s (1 core: %.1f)\n"
+             "SD card: write %.1f MB/s, read %.1f MB/s\n"
+             "One core: decrypt %.1f, encrypt %.1f, SHA-1 %.1f MB/s\n\n"
+             "Estimate without installing: %.0f min per 1 GB, %.0f min for a full 4.7 GB disc.",
+             r.convert3, r.convert1, r.sdWrite, r.sdRead, r.decrypt, r.encrypt, r.sha1, bench::minutes(r, 1e9),
+             bench::minutes(r, 4.7e9));
+    std::string note = "\n\nSaved to wiibeam/speedtest.txt on the SD card.";
+    FILE *f = fopen((SD + FOLDER + "/speedtest.txt").c_str(), "wb");
+    bool ok = f && fprintf(f, "%s\n", text) > 0;
+    if (f) ok = fclose(f) == 0 && ok;
+    ui::message("Conversion speed test", text + (ok ? note : ""));
+}
+
 ui::Result showSettings() {
     int at = 0;
     while (ui::running()) {
@@ -720,6 +741,8 @@ ui::Result showSettings() {
                                   shutdownWhenDone ? "On — shuts down the Wii U after installing"
                                                    : "Off — stay on after installing"},
                                  {"LAN speed test", "Measure raw network speed from server (no SD write)"},
+                                 {"Conversion speed test",
+                                  "Could this Wii U convert discs without a server? Takes about a minute"},
                                  {"Version", verDetail}},
                                 at, ui::SettingsTab);
         at = r.focus;
@@ -756,6 +779,7 @@ ui::Result showSettings() {
                 ui::message("LAN speed test", msg);
             }
         }
+        if (r.index == 7) attempt("Conversion speed test", conversionTest);
     }
     return {};
 }

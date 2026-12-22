@@ -1,0 +1,50 @@
+# Pairs with the server, then runs the conversion speed test from Settings.
+until Welcome to WiiBeam
+key A
+until Setup 1 of 4: Server
+key DOWN
+key A
+wait 500
+type http://127.0.0.1:8098
+wait 200
+key PLUS
+until Not encrypted
+key A
+until Setup 2 of 4: Pairing
+type ABCD234
+wait 100
+tap 634 290
+wait 200
+key PLUS
+until Setup 3 of 4: Pick an installed Wii title
+key A
+until Setup 4 of 4: Console keys
+key A
+until Setup complete
+key A
+until Library
+key L
+until Settings
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+wait 300
+shot 60-settings
+key A
+until Conversion speed test
+wait 13000
+shot 61-testing
+wait 9000
+shot 62-result
+key A
+until Settings
+key A
+until Conversion speed test
+wait 2000
+key B
+until Settings
+shot 63-stopped
