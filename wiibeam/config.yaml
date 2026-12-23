@@ -1,5 +1,5 @@
 name: WiiBeam
-version: "0.5.17"
+version: "0.5.18"
 slug: wiibeam
 description: Turn your own Wii disc dumps into Wii U channels and send them to your console
 arch: [amd64, aarch64]
